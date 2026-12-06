@@ -1,0 +1,26 @@
+{
+  "name": "prismbeam",
+  "version": "1.0.0",
+  "description": "PrismBeam — Daily laser-mirror optics puzzle game for Reddit Devvit Web & standalone web. Bounce photon beams off angled mirrors, ignite every crystal, avoid bombs, and beat exact par.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='.git'||e.name==='node_modules'||e.name==='_site'?[]:walk(d+'/'+e.name)):(/\\.(m|c)?js$/.test(e.name)?[d+'/'+e.name]:[]));for(const f of walk('.')){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}console.log('SYNTAX_OK');\"",
+    "test": "node --test test/core.test.mjs test/server.test.mjs",
+    "demo:cli": "node scripts/demo-cli.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "reddit",
+    "devvit",
+    "daily-game",
+    "puzzle",
+    "optics",
+    "laser",
+    "svg",
+    "nodejs"
+  ]
+}

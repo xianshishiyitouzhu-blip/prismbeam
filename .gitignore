@@ -1,0 +1,6 @@
+node_modules/
+_site/
+.devvit/
+.DS_Store
+Thumbs.db
+*.log

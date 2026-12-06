@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrismBeam — Daily Laser-Mirror Optics Puzzle</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">◈</div>
+      <div>
+        <h1>PrismBeam <span id="hdr-puzzle-num" style="color:var(--beam);font-weight:600;">#1</span></h1>
+        <small id="hdr-subtitle">Daily Laser-Mirror Optics • Reddit Devvit Web</small>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="badge gold" id="badge-flair">· Initiate • 0d</span>
+      <span class="badge" id="badge-mode">Daily UTC</span>
+      <button class="icon-btn" id="btn-audio" title="Toggle procedural Web Audio SFX">🔊 SFX</button>
+      <button class="icon-btn" id="btn-theme" title="Toggle Dark Observatory / Ivory Blueprint">☀ Light</button>
+    </div>
+  </header>
+
+  <nav class="nav-bar" role="tablist">
+    <button class="nav-btn active" data-view="play" role="tab">Play Daily</button>
+    <button class="nav-btn" data-view="leaderboard" role="tab">Leaderboard</button>
+    <button class="nav-btn" data-view="archive" role="tab">14-Day Archive</button>
+    <button class="nav-btn" data-view="builder" role="tab">Optics Lab Builder</button>
+  </nav>
+
+  <main class="main">
+    <!-- PLAY VIEW -->
+    <section id="view-play" class="view active">
+      <div class="play-layout">
+        <div class="card">
+          <div class="stage-strip" id="stage-strip"></div>
+          <div class="hud-row" id="hud-row"></div>
+          <div class="board-wrap">
+            <svg id="game-svg" class="board-svg" viewBox="0 0 500 500" tabindex="0" aria-label="PrismBeam laser optics grid"></svg>
+          </div>
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn" id="btn-undo">↶ Undo</button>
+            <button class="btn" id="btn-clear">✕ Clear Mirrors</button>
+            <button class="btn" id="btn-hint">💡 Hint (-140)</button>
+            <button class="btn ok" id="btn-submit" disabled>✓ Verify &amp; Lock In</button>
+          </div>
+          <div id="play-status" class="status-banner">Click any empty tile to cycle: empty → / → \ → empty. Ignite every crystal and lock the receiver!</div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span id="side-title">How to Play</span>
+            <span class="badge" id="side-date">UTC</span>
+          </h2>
+          <p style="margin:0 0 8px;color:var(--muted);font-size:13px;">
+            Tap or click empty cells to rotate angled glass mirrors (<strong>/</strong> and <strong>\</strong>).
+            Right-click reverses. Guide the continuous photon beam around obsidian walls &amp; volatile bombs,
+            pass through <strong>every diamond crystal</strong>, and enter the receiver ring within <strong>Par</strong> mirrors for <strong>Rank S ✨ Pure Optics</strong>.
+          </p>
+          <div class="legend">
+            <span><strong style="color:var(--beam);">▶</strong> Photon Emitter</span>
+            <span><strong style="color:var(--solved);">◎</strong> Receiver Aperture</span>
+            <span><strong style="color:var(--crystal);">◆</strong> Diamond Crystal</span>
+            <span><strong style="color:var(--mirror-edge);">╱ ╲</strong> Glass Mirror</span>
+            <span><strong style="color:var(--muted);">■</strong> Obsidian Wall</span>
+            <span><strong style="color:var(--danger);">✺</strong> Volatile Bomb</span>
+          </div>
+
+          <div id="result-card-wrap" style="display:none;margin-top:14px;">
+            <h2 style="margin-bottom:6px;">
+              <span id="result-headline" style="color:var(--solved);">Beam Locked!</span>
+              <span class="badge ok" id="result-rank-badge">RANK S</span>
+            </h2>
+            <div id="share-preview" class="share-box"></div>
+            <div class="btn-row">
+              <button class="btn gold" id="btn-copy-share">📋 Copy Emoji Card</button>
+              <button class="btn" id="btn-reddit-comment">💬 Post to Comments</button>
+              <button class="btn ok" id="btn-next-stage">Next Stage →</button>
+            </div>
+          </div>
+
+          <div id="custom-loader" style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:5px;font-weight:700;">LOAD COMMUNITY PB1 CODE</div>
+            <div style="display:flex;gap:6px;">
+              <input id="input-load-code" type="text" placeholder="PB1.6.00E.44...">
+              <button class="btn" id="btn-load-code">Load</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD VIEW -->
+    <section id="view-leaderboard" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2><span>Daily Subreddit Standings</span><span class="badge" id="lb-date">UTC</span></h2>
+          <table id="lb-table"></table>
+        </div>
+        <div class="card">
+          <h2><span>Rank Distribution &amp; Streak Flair Ladder</span></h2>
+          <div id="lb-dist" style="margin-bottom:16px;"></div>
+          <h2 style="margin-top:12px;"><span>Reddit Flair Tiers</span></h2>
+          <div id="flair-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHIVE VIEW -->
+    <section id="view-archive" class="view">
+      <div class="card">
+        <h2>
+          <span>14-Day Deterministic UTC Archive</span>
+          <span class="badge gold">1,095 Daily Boards Verified</span>
+        </h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:12.5px;">
+          Every UTC midnight posts a fresh 3-stage optical triad via Devvit cron (<code>0 0 * * *</code>). Future dates remain locked server-side.
+        </p>
+        <div class="archive-grid" id="archive-grid"></div>
+      </div>
+    </section>
+
+    <!-- OPTICS LAB BUILDER VIEW -->
+    <section id="view-builder" class="view">
+      <div class="play-layout">
+        <div class="card">
+          <h2><span>Community 6×6 Optics Lab</span><span class="badge" id="builder-badge">Unverified</span></h2>
+          <div class="tool-palette" id="builder-tools">
+            <button class="tool-btn active" data-tool="mirror">╱╲ Proof Mirror</button>
+            <button class="tool-btn" data-tool="crystal">◆ Crystal</button>
+            <button class="tool-btn" data-tool="wall">■ Wall</button>
+            <button class="tool-btn" data-tool="bomb">✺ Bomb</button>
+            <button class="tool-btn" data-tool="emitter">▶ Emitter (rotate)</button>
+            <button class="tool-btn" data-tool="target">◎ Target</button>
+            <button class="tool-btn" data-tool="erase">⌫ Erase</button>
+          </div>
+          <div class="board-wrap">
+            <svg id="builder-svg" class="board-svg" viewBox="0 0 500 500" aria-label="Community Optics Lab editor"></svg>
+          </div>
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn" id="btn-b-clear-mirrors">Clear Mirrors</button>
+            <button class="btn" id="btn-b-reset">Load Starter Template</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span>Publish &amp; Share Portable Code</span></h2>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:12.5px;">
+            Place crystals, walls, and bombs, then solve your own level using <strong>Proof Mirrors</strong>.
+            Once the beam lights every crystal and enters the receiver without hitting a bomb, publish it as a spoiler-free <code>PB1.</code> code!
+          </p>
+          <div style="margin-bottom:10px;">
+            <label for="builder-title" style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;">PUZZLE TITLE</label>
+            <input id="builder-title" type="text" maxlength="32" value="Diamond Corridor">
+          </div>
+          <div id="builder-status" class="status-banner">Solve with Proof Mirrors to unlock publishing.</div>
+          <div style="margin-top:10px;">
+            <label for="builder-code" style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;">PORTABLE PB1 SHARE CODE (NO SOLUTION INCLUDED)</label>
+            <input id="builder-code" type="text" readonly value="">
+          </div>
+          <div class="btn-row">
+            <button class="btn gold" id="btn-b-publish" disabled>🚀 Verify &amp; Publish</button>
+            <button class="btn ok" id="btn-b-play" disabled>▶ Play Puzzle</button>
+            <button class="btn" id="btn-b-copy" disabled>📋 Copy Code</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

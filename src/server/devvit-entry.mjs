@@ -106,20 +106,26 @@ export function createDevvitRequestHandler({ redis, reddit, getContext } = {}) {
   };
 }
 
-// Auto-boot when invoked inside the Devvit Web runtime (`@devvit/web/server`)
+// Auto-boot when invoked inside the Devvit Web runtime (`@devvit/web/server`).
+// Wrapped in an async IIFE so CJS bundling via `esbuild --format=cjs` works cleanly.
 if (process.env.DEVVIT_EXECUTION_ID) {
-  const devvitServer = await import('@devvit/web/server');
-  const handler = createDevvitRequestHandler({
-    redis: devvitServer.redis,
-    reddit: devvitServer.reddit,
-    getContext: async () => {
-      const uname = (await devvitServer.reddit.getCurrentUsername?.()) || 'u_redditor';
-      return { username: uname, postId: devvitServer.context?.postId || null };
-    },
+  void (async () => {
+    const devvitServer = await import('@devvit/web/server');
+    const handler = createDevvitRequestHandler({
+      redis: devvitServer.redis,
+      reddit: devvitServer.reddit,
+      getContext: async () => {
+        const uname = (await devvitServer.reddit.getCurrentUsername?.()) || 'u_redditor';
+        return { username: uname, postId: devvitServer.context?.postId || null };
+      },
+    });
+    const server = devvitServer.createServer
+      ? devvitServer.createServer(http.createServer((req, res) => handler(req, res)))
+      : http.createServer((req, res) => handler(req, res));
+    const port = devvitServer.getServerPort ? devvitServer.getServerPort() : Number(process.env.PORT || 3000);
+    server.listen(port);
+  })().catch((err) => {
+    console.error('[prismbeam] devvit boot failed:', err);
+    process.exitCode = 1;
   });
-  const server = devvitServer.createServer
-    ? devvitServer.createServer(http.createServer((req, res) => handler(req, res)))
-    : http.createServer((req, res) => handler(req, res));
-  const port = devvitServer.getServerPort ? devvitServer.getServerPort() : Number(process.env.PORT || 3000);
-  server.listen(port);
 }

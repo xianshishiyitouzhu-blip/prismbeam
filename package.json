@@ -8,7 +8,8 @@
     "start": "node server.mjs",
     "check": "node -e \"const fs=require('fs'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='.git'||e.name==='node_modules'||e.name==='_site'?[]:walk(d+'/'+e.name)):(/\\.(m|c)?js$/.test(e.name)?[d+'/'+e.name]:[]));for(const f of walk('.')){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}console.log('SYNTAX_OK');\"",
     "test": "node --test test/core.test.mjs test/server.test.mjs",
-    "demo:cli": "node scripts/demo-cli.mjs"
+    "demo:cli": "node scripts/demo-cli.mjs",
+    "build:devvit": "npx --yes esbuild src/server/devvit-entry.mjs --bundle --platform=node --target=node22 --format=cjs --external:@devvit/web/server --outfile=dist/server/index.cjs"
   },
   "engines": {
     "node": ">=20.0.0"

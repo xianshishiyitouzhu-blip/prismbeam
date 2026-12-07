@@ -1,5 +1,6 @@
 node_modules/
 _site/
+dist/
 .devvit/
 .DS_Store
 Thumbs.db
